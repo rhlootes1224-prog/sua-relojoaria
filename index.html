@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sua Relojoaria</title>
+<meta name="theme-color" content="#1591EA">
+<meta name="description" content="Entrada e retirada de serviços de relógios e joias">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon-64.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sua Relojoaria">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --azul: #1591EA; --azul-escuro: #0D72BC; --azul-claro: #E4F2FD; --azul-medio: #9CCBF0;
+  --branco: #FAFFFF; --fundo: #EEF5FB; --texto: #1B2A38; --suave: #5F7082; --borda: #D2E3F2;
+  --verde: #168A4E; --verde-claro: #DFF5E8; --laranja: #B45C00; --laranja-claro: #FFEFD9;
+  --cinza: #55606C; --cinza-claro: #E9EDF1; --vermelho: #C62828; --vermelho-claro: #FDECEC;
+  --topo-seguro: env(safe-area-inset-top, 0px); --base-segura: env(safe-area-inset-bottom, 0px);
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; background: var(--fundo); color: var(--texto); }
+body { font: 15px/1.4 "Segoe UI", Roboto, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; overscroll-behavior-y: none; }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; padding: 0; }
+input, textarea { font: inherit; color: var(--texto); }
+.ic { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+[hidden] { display: none !important; }
+
+/* ---------- topo com a marca */
+.topo { background: var(--azul); color: #fff; padding: calc(12px + var(--topo-seguro)) 16px 14px; display: flex; align-items: center; gap: 12px; }
+.marca { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+.logo { width: 52px; height: 52px; flex: none; }
+.marca-nome { font-family: Cinzel, "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif; font-size: 19px; letter-spacing: .14em; white-space: nowrap; line-height: 1.1; }
+.marca-slogan { font-size: 9px; font-weight: 700; letter-spacing: .2em; color: var(--azul-claro); margin-top: 4px; white-space: nowrap; }
+.estado { display: flex; align-items: center; gap: 6px; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.45); border-radius: 999px; padding: 7px 12px; font-size: 12.5px; font-weight: 600; white-space: nowrap; color: #fff; }
+.estado .ic { width: 16px; height: 16px; }
+.estado.alerta { background: var(--laranja-claro); color: var(--laranja); border-color: var(--laranja-claro); }
+
+/* ---------- abas Relógios / Joias */
+.barra { position: sticky; top: 0; z-index: 5; background: var(--branco); border-bottom: 1px solid var(--borda); padding: 12px 16px; }
+.abas { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.aba { display: flex; align-items: center; justify-content: center; gap: 8px; height: 48px; border-radius: 14px; border: 1px solid var(--borda); background: #fff; color: var(--azul); font-weight: 700; font-size: 16px; }
+.aba .ic { width: 22px; height: 22px; }
+.aba[aria-selected="true"] { background: var(--azul); border-color: var(--azul); color: #fff; }
+.cont { min-width: 24px; height: 22px; padding: 0 7px; border-radius: 11px; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; background: var(--azul-claro); color: var(--azul); }
+.aba[aria-selected="true"] .cont { background: #fff; }
+.busca { margin-top: 10px; display: flex; align-items: center; gap: 8px; background: #fff; border: 1px solid var(--borda); border-radius: 12px; padding: 0 12px; height: 44px; color: var(--suave); }
+.busca:focus-within { border-color: var(--azul); box-shadow: 0 0 0 1px var(--azul); color: var(--azul); }
+.busca input { border: 0; outline: 0; flex: 1; min-width: 0; height: 100%; background: transparent; font-size: 16px; }
+
+/* ---------- situação (sub-abas) */
+.chips { display: flex; gap: 8px; overflow-x: auto; padding: 14px 16px 4px; scrollbar-width: none; }
+.chips::-webkit-scrollbar { display: none; }
+.chip { display: flex; align-items: center; gap: 7px; height: 40px; padding: 0 12px 0 14px; border-radius: 20px; background: #fff; border: 1px solid var(--borda); color: var(--suave); font-weight: 700; font-size: 13.5px; white-space: nowrap; flex: none; }
+.chip .ic { width: 18px; height: 18px; }
+.chip .cont { background: var(--cinza-claro); color: var(--cinza); }
+.chip[aria-selected="true"] { background: var(--azul-claro); border-color: var(--azul); color: var(--azul-escuro); }
+.chip[aria-selected="true"] .cont { background: var(--azul); color: #fff; }
+.explica { margin: 6px 20px 2px; color: var(--suave); font-size: 13px; }
+
+/* ---------- cartões */
+.grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)); gap: 12px; padding: 10px 16px calc(100px + var(--base-segura)); max-width: 1100px; margin: 0 auto; }
+.cartao { text-align: left; background: var(--branco); border: 1px solid var(--borda); border-radius: 16px; padding: 7px; box-shadow: 0 3px 8px rgba(20,80,140,.07); display: flex; flex-direction: column; min-width: 0; }
+.cartao:active { border-color: var(--azul); transform: scale(.985); }
+.cartao .foto { aspect-ratio: 5 / 4; border-radius: 11px; overflow: hidden; background: var(--azul-claro); display: grid; place-items: center; color: var(--azul-medio); }
+.cartao .foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cartao .foto .ic { width: 42%; height: 42%; stroke-width: 1.4; }
+.cartao .info { padding: 8px 5px 4px; min-width: 0; }
+.num { font-size: 11.5px; color: var(--suave); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cliente { font-weight: 700; font-size: 15.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+.modelo { font-size: 13px; color: var(--suave); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pilulas { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+.pilula { display: inline-flex; align-items: center; gap: 4px; height: 23px; padding: 0 9px; border-radius: 12px; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+.pilula .ic { width: 13px; height: 13px; }
+.p-verde { background: var(--verde-claro); color: var(--verde); }
+.p-laranja { background: var(--laranja-claro); color: var(--laranja); }
+.p-cinza { background: var(--cinza-claro); color: var(--cinza); }
+.p-azul { background: var(--azul); color: #fff; }
+.vazio { grid-column: 1 / -1; text-align: center; padding: 40px 20px; color: var(--suave); }
+.vazio .circulo { width: 76px; height: 76px; border-radius: 50%; background: var(--azul-claro); color: var(--azul); display: grid; place-items: center; margin: 0 auto 14px; }
+.vazio .circulo .ic { width: 36px; height: 36px; stroke-width: 1.7; }
+.vazio h3 { margin: 0 0 6px; color: var(--texto); font-size: 17px; }
+.vazio p { margin: 0; }
+
+/* ---------- botão de adicionar */
+.fab { position: fixed; right: 16px; bottom: calc(18px + var(--base-segura)); z-index: 6; display: flex; align-items: center; gap: 8px; height: 56px; padding: 0 22px 0 18px; border-radius: 18px; background: var(--azul); color: #fff; font-weight: 700; font-size: 16px; box-shadow: 0 8px 20px rgba(21,145,234,.38); }
+.fab:active { background: var(--azul-escuro); }
+.fab .ic { width: 24px; height: 24px; stroke-width: 2.4; }
+
+/* ---------- botões */
+.bt { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 48px; padding: 0 18px; border-radius: 14px; font-weight: 700; font-size: 15px; white-space: nowrap; }
+.bt-primario { background: var(--azul); color: #fff; }
+.bt-primario:active { background: var(--azul-escuro); }
+.bt-secundario { background: #fff; color: var(--azul); border: 1px solid var(--azul); }
+.bt-verde { background: var(--verde); color: #fff; }
+.bt-discreto { color: var(--azul); padding: 0 12px; }
+.bt-perigo { color: var(--vermelho); padding: 0 12px; }
+.bt[disabled] { opacity: .6; }
+
+/* ---------- ficha (tela cheia) */
+.ficha { position: fixed; inset: 0; z-index: 20; background: var(--branco); display: flex; flex-direction: column; }
+.ficha-topo { background: var(--azul); color: #fff; padding: calc(10px + var(--topo-seguro)) 12px 12px; display: flex; align-items: center; gap: 10px; }
+.voltar { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; flex: none; }
+.voltar:active { background: rgba(255,255,255,.18); }
+.ficha-titulo { font-weight: 700; font-size: 18px; line-height: 1.2; }
+.ficha-sub { font-size: 12px; color: var(--azul-claro); }
+.ficha-corpo { flex: 1; overflow-y: auto; padding: 16px 16px 24px; max-width: 720px; width: 100%; margin: 0 auto; -webkit-overflow-scrolling: touch; }
+.area-foto { position: relative; aspect-ratio: 4 / 3; border-radius: 16px; border: 1px solid var(--borda); background: var(--azul-claro); overflow: hidden; display: grid; place-items: center; color: var(--azul-medio); width: 100%; }
+.area-foto img { width: 100%; height: 100%; object-fit: contain; }
+.area-foto .vazia { display: grid; justify-items: center; gap: 8px; color: var(--suave); font-weight: 600; }
+.area-foto .vazia .ic { width: 54px; height: 54px; stroke-width: 1.4; color: var(--azul-medio); }
+.acoes-foto { display: flex; gap: 8px; margin-top: 10px; }
+.rotulo { display: block; font-size: 13px; font-weight: 700; color: var(--suave); margin: 16px 0 6px; }
+.secao { font-size: 12.5px; font-weight: 800; letter-spacing: .06em; color: var(--azul); margin: 26px 0 0; }
+.campo { width: 100%; height: 48px; border: 1px solid var(--borda); border-radius: 12px; padding: 0 14px; background: #fff; font-size: 16px; outline: 0; }
+textarea.campo { height: 96px; padding: 12px 14px; resize: vertical; }
+.campo:focus { border-color: var(--azul); box-shadow: 0 0 0 1px var(--azul); }
+.duas { display: grid; grid-template-columns: 1.3fr 1fr; gap: 10px; }
+.contato { display: flex; gap: 8px; margin-top: 8px; }
+.contato a { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border-radius: 18px; background: var(--azul-claro); color: var(--azul-escuro); font-weight: 700; font-size: 13px; text-decoration: none; }
+.contato a .ic { width: 16px; height: 16px; }
+.seletor { display: grid; grid-template-columns: 1fr 1fr; padding: 4px; border-radius: 24px; border: 1px solid var(--borda); background: #fff; }
+.seletor button { height: 40px; border-radius: 20px; font-weight: 700; font-size: 14px; color: var(--suave); display: flex; align-items: center; justify-content: center; gap: 6px; }
+.seletor button[aria-pressed="true"] { background: var(--azul); color: #fff; }
+.seletor button .ic { width: 16px; height: 16px; stroke-width: 2.6; display: none; }
+.seletor button[aria-pressed="true"] .ic { display: block; }
+.entrega { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--borda); }
+.entregue-info { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px; border-radius: 14px; background: var(--verde-claro); color: var(--verde); font-weight: 700; font-size: 14px; }
+.ficha-base { display: flex; gap: 10px; padding: 12px 16px calc(12px + var(--base-segura)); border-top: 1px solid var(--borda); background: var(--branco); }
+.ficha-base .bt { flex: 1; }
+.ficha-base .bt-primario { flex: 1.6; }
+
+/* ---------- entrada (login) */
+.entrada { min-height: 100vh; display: grid; place-items: center; padding: 24px; background: var(--azul); }
+.cartao-entrada { width: 100%; max-width: 380px; background: var(--branco); border-radius: 22px; padding: 28px 22px 24px; box-shadow: 0 20px 50px rgba(0,40,80,.25); }
+.cartao-entrada .logo { width: 84px; height: 84px; display: block; margin: 0 auto 6px; }
+.cartao-entrada .marca-nome { color: var(--azul); text-align: center; font-size: 21px; }
+.cartao-entrada .marca-slogan { color: var(--suave); text-align: center; margin-bottom: 18px; }
+.cartao-entrada .bt { width: 100%; margin-top: 20px; }
+.erro { color: var(--vermelho); font-size: 14px; margin: 12px 0 0; min-height: 1em; }
+.dica { color: var(--suave); font-size: 13px; text-align: center; margin: 14px 0 0; }
+
+/* ---------- avisos */
+.aviso { margin: 12px 16px 0; padding: 12px 14px; border-radius: 14px; background: var(--laranja-claro); color: var(--laranja); font-size: 13.5px; font-weight: 600; display: flex; gap: 10px; align-items: flex-start; }
+.aviso.info { background: var(--azul-claro); color: var(--azul-escuro); }
+.aviso button { margin-left: auto; font-weight: 700; text-decoration: underline; flex: none; }
+dialog { border: 0; border-radius: 20px; padding: 22px; width: min(92vw, 400px); background: var(--branco); color: var(--texto); box-shadow: 0 20px 50px rgba(0,40,80,.3); }
+dialog::backdrop { background: rgba(10,30,50,.45); }
+dialog h3 { margin: 0 0 4px; }
+dialog p { margin: 6px 0; color: var(--suave); }
+dialog .bts { display: flex; flex-direction: column; gap: 8px; margin-top: 18px; }
+
+@media (max-width: 480px) {
+  .topo { gap: 8px; padding-left: 12px; padding-right: 12px; }
+  .logo { width: 44px; height: 44px; }
+  .marca { gap: 8px; }
+  .marca-nome { font-size: 15.5px; letter-spacing: .1em; }
+  .marca-slogan { font-size: 7.5px; letter-spacing: .14em; }
+  .estado { padding: 0; width: 40px; height: 40px; justify-content: center; flex: none; }
+  .estado .txt { display: none; }
+  .estado .ic { width: 19px; height: 19px; }
+  .cartao-entrada .marca-nome { font-size: 19px; }
+  .cartao-entrada .marca-slogan { font-size: 8.5px; }
+}
+@media (min-width: 700px) {
+  .topo { padding-left: 28px; padding-right: 28px; }
+  .barra { display: grid; grid-template-columns: 420px 1fr; gap: 16px; align-items: center; padding: 12px 28px; }
+  .busca { margin-top: 0; }
+  .chips { padding-left: 28px; }
+  .explica { margin-left: 32px; }
+  .grade { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); padding-left: 28px; padding-right: 28px; }
+}
+</style>
+</head>
+<body>
+
+<!-- entrada -->
+<section id="tela-entrada" class="entrada" hidden>
+  <form class="cartao-entrada" id="form-entrada" autocomplete="on">
+    <svg class="logo logo-relogio" viewBox="0 0 100 100" aria-hidden="true" data-cor="#1591EA"></svg>
+    <div class="marca-nome">SUA RELOJOARIA</div>
+    <div class="marca-slogan">ENTRADA E RETIRADA DE SERVIÇOS</div>
+    <label class="rotulo" for="email">E-mail da conta</label>
+    <input class="campo" id="email" type="email" autocomplete="username" required>
+    <label class="rotulo" for="senha">Senha</label>
+    <input class="campo" id="senha" type="password" autocomplete="current-password" required>
+    <p class="erro" id="erro-entrada"></p>
+    <button class="bt bt-primario" type="submit" id="bt-entrar">Entrar</button>
+    <p class="dica">Use a mesma conta do programa do computador.</p>
+  </form>
+</section>
+
+<!-- app -->
+<div id="tela-app" hidden>
+  <header class="topo">
+    <div class="marca">
+      <svg class="logo logo-relogio" viewBox="0 0 100 100" aria-hidden="true" data-cor="#ffffff"></svg>
+      <div>
+        <div class="marca-nome">SUA RELOJOARIA</div>
+        <div class="marca-slogan">ENTRADA E RETIRADA DE SERVIÇOS</div>
+      </div>
+    </div>
+    <button class="estado" id="bt-estado" aria-label="Conta e sincronização"></button>
+  </header>
+  <div id="avisos"></div>
+  <div class="barra">
+    <div class="abas" role="tablist" id="abas"></div>
+    <label class="busca"><span id="ic-busca"></span><input id="busca" type="search" placeholder="Buscar cliente, telefone, modelo ou nº" autocomplete="off"></label>
+  </div>
+  <div class="chips" role="tablist" id="chips"></div>
+  <p class="explica" id="explica"></p>
+  <main class="grade" id="grade"></main>
+  <button class="fab" id="fab"></button>
+</div>
+
+<!-- ficha -->
+<section class="ficha" id="tela-ficha" hidden></section>
+
+<dialog id="janela-conta"></dialog>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
