@@ -1,6 +1,6 @@
 // Guarda o app no celular para abrir mesmo sem internet.
 // Ao publicar uma versão nova, mude o número abaixo.
-const VERSAO = 'sua-relojoaria-v2';
+const VERSAO = 'sua-relojoaria-v3';
 const APP = ['./', './index.html', './app.js', './dados.js', './config.js', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/favicon-64.png'];
 

@@ -246,7 +246,7 @@ function desenharGrade() {
     <button class="cartao" data-id="${esc(f.Id)}">
       <div class="foto">${f.Foto ? `<img data-foto="${esc(f.Foto)}" alt="" hidden>` : ''}${ic(TIPOS[f.Tipo] ? TIPOS[f.Tipo].icone : 'relogio')}</div>
       <div class="info">
-        <div class="num">${numeroFicha(f.Numero)} · ${f.Orcamento > 0 ? moeda.format(f.Orcamento) : 'sem valor'}</div>
+        <div class="num">${numeroFicha(f.Numero)}${f.DataEntrada ? ' · ' + esc(dataBR(f.DataEntrada, false)) : ''} · ${f.Orcamento > 0 ? moeda.format(f.Orcamento) : 'sem valor'}</div>
         <div class="cliente">${esc(f.Cliente || '(sem nome)')}</div>
         <div class="modelo">${esc(f.Modelo)}</div>
         <div class="pilulas">${etiquetas(f)}</div>
