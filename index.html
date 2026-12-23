@@ -110,11 +110,29 @@ input, textarea { font: inherit; color: var(--texto); }
 .ficha-titulo { font-weight: 700; font-size: 18px; line-height: 1.2; }
 .ficha-sub { font-size: 12px; color: var(--azul-claro); }
 .ficha-corpo { flex: 1; overflow-y: auto; padding: 16px 16px 24px; max-width: 720px; width: 100%; margin: 0 auto; -webkit-overflow-scrolling: touch; }
-.area-foto { position: relative; aspect-ratio: 4 / 3; border-radius: 16px; border: 1px solid var(--borda); background: var(--azul-claro); overflow: hidden; display: grid; place-items: center; color: var(--azul-medio); width: 100%; }
+.area-foto { position: relative; aspect-ratio: 5 / 4; border-radius: 16px; border: 1px solid var(--borda); background: var(--azul-claro); overflow: hidden; display: grid; place-items: center; color: var(--azul-medio); width: 100%; }
 .area-foto img { width: 100%; height: 100%; object-fit: contain; }
 .area-foto .vazia { display: grid; justify-items: center; gap: 8px; color: var(--suave); font-weight: 600; }
 .area-foto .vazia .ic { width: 54px; height: 54px; stroke-width: 1.4; color: var(--azul-medio); }
-.acoes-foto { display: flex; gap: 8px; margin-top: 10px; }
+.acoes-foto { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.acoes-foto .bt { padding: 0 12px; font-size: 14px; gap: 6px; }
+.acoes-foto .bt-discreto, .acoes-foto .bt-perigo { padding: 0 6px; }
+
+/* ---------- ajuste da foto */
+.recorte { position: fixed; inset: 0; z-index: 30; background: var(--branco); display: flex; flex-direction: column; }
+.recorte-topo { background: var(--azul); color: #fff; padding: calc(14px + var(--topo-seguro)) 18px 14px; }
+.recorte-meio { flex: 1; overflow-y: auto; padding: 18px 16px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.recorte-area { position: relative; width: min(100%, 560px); aspect-ratio: 5 / 4; border-radius: 16px; overflow: hidden; background: #fff; border: 2px solid var(--azul); touch-action: none; cursor: grab; flex: none; }
+.recorte-area:active { cursor: grabbing; }
+.recorte-area canvas { width: 100%; height: 100%; display: block; }
+.grade-tercos { position: absolute; inset: 0; pointer-events: none;
+  background:
+    linear-gradient(to right, transparent calc(33.33% - .5px), rgba(255,255,255,.75) calc(33.33% - .5px), rgba(255,255,255,.75) calc(33.33% + .5px), transparent calc(33.33% + .5px), transparent calc(66.66% - .5px), rgba(255,255,255,.75) calc(66.66% - .5px), rgba(255,255,255,.75) calc(66.66% + .5px), transparent calc(66.66% + .5px)),
+    linear-gradient(to bottom, transparent calc(33.33% - .5px), rgba(255,255,255,.75) calc(33.33% - .5px), rgba(255,255,255,.75) calc(33.33% + .5px), transparent calc(33.33% + .5px), transparent calc(66.66% - .5px), rgba(255,255,255,.75) calc(66.66% - .5px), rgba(255,255,255,.75) calc(66.66% + .5px), transparent calc(66.66% + .5px)); }
+.recorte-controles { width: min(100%, 560px); display: flex; align-items: center; gap: 10px; color: var(--suave); }
+.recorte-controles .bt { height: 42px; padding: 0 14px; flex: none; }
+.recorte-controles input[type=range] { flex: 1; accent-color: var(--azul); height: 30px; }
+.recorte .ficha-base { width: 100%; }
 .rotulo { display: block; font-size: 13px; font-weight: 700; color: var(--suave); margin: 16px 0 6px; }
 .secao { font-size: 12.5px; font-weight: 800; letter-spacing: .06em; color: var(--azul); margin: 26px 0 0; }
 .campo { width: 100%; height: 48px; border: 1px solid var(--borda); border-radius: 12px; padding: 0 14px; background: #fff; font-size: 16px; outline: 0; }

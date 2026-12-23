@@ -27,6 +27,9 @@ const ICONES = {
   telefone: '<path d="M5 3h3.5l1.8 4.6-2.4 1.6a11 11 0 0 0 5 5l1.6-2.4L19 13.6V17a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/>',
   mensagem: '<path d="M4 4h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H9l-5 4V5a1 1 0 0 1 1-1z"/>',
   celular: '<rect x="6" y="2" width="12" height="20" rx="2.4"/><path d="M10.5 18.5h3"/>',
+  girar: '<path d="M20 12a8 8 0 1 1-2.4-5.7M20 3.5v5.2h-5.2"/>',
+  menos: '<path d="M5 12h14"/>',
+  recortar: '<path d="M6 2v16h16M2 6h16v16"/>',
 };
 const ic = (nome) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONES[nome]}</svg>`;
 
@@ -335,6 +338,7 @@ function abrirFicha(original) {
       <input type="file" accept="image/*" id="f-arquivo" hidden>
       <div class="acoes-foto">
         <button type="button" class="bt bt-secundario" id="f-escolher">${ic('camera')}Tirar ou escolher foto</button>
+        <button type="button" class="bt bt-discreto" id="f-ajustar">${ic('recortar')}Ajustar</button>
         <button type="button" class="bt bt-perigo" id="f-remover">${ic('lixeira')}Remover</button>
       </div>
 
@@ -386,6 +390,7 @@ function abrirFicha(original) {
   $('#f-foto').onclick = () => $('#f-arquivo').click();
   $('#f-escolher').onclick = () => $('#f-arquivo').click();
   $('#f-arquivo').onchange = escolherFoto;
+  $('#f-ajustar').onclick = ajustarFotoAtual;
   $('#f-remover').onclick = () => { ficha.foto = null; ficha.fotoNova = null; ficha.alterado = true; desenharFoto(); };
   tela.querySelectorAll('.seletor button').forEach((b) => b.onclick = () => {
     const campo = b.parentElement.dataset.campo, v = b.dataset.v === '1';
@@ -422,50 +427,182 @@ function desenharContato() {
 async function desenharFoto() {
   const area = $('#f-foto');
   $('#f-remover').hidden = !ficha.foto;
+  $('#f-ajustar').hidden = !ficha.foto;
+  $('#f-escolher').innerHTML = ic('camera') + (ficha.foto ? 'Trocar foto' : 'Tirar ou escolher foto');
   const vazia = `<span class="vazia">${ic(TIPOS[ficha.tipo].icone)}Toque para tirar ou escolher uma foto</span>`;
   if (!ficha.foto) { area.innerHTML = vazia; return; }
   const url = ficha.fotoNova ? 'data:image/jpeg;base64,' + ficha.fotoNova.base64 : await dados.lerFoto(ficha.foto);
   area.innerHTML = url ? `<img src="${url}" alt="Foto da peça">` : `<span class="vazia">${ic('nuvem')}Foto ainda não baixada (sem internet)</span>`;
 }
 
+const nomeFoto = () => { const d = new Date(); return `${d.getFullYear()}${dois(d.getMonth() + 1)}${dois(d.getDate())}_${dois(d.getHours())}${dois(d.getMinutes())}${dois(d.getSeconds())}_${novoId().slice(0, 6)}.jpg`; };
+
+const carregarImagem = (url) => new Promise((ok, falha) => { const i = new Image(); i.onload = () => ok(i); i.onerror = falha; i.src = url; });
+
 async function escolherFoto(e) {
   const arquivo = e.target.files && e.target.files[0];
   e.target.value = '';
   if (!arquivo) return;
+  const url = URL.createObjectURL(arquivo);
   try {
-    const base64 = await reduzirFoto(arquivo);
-    const d = new Date();
-    const nome = `${d.getFullYear()}${dois(d.getMonth() + 1)}${dois(d.getDate())}_${dois(d.getHours())}${dois(d.getMinutes())}${dois(d.getSeconds())}_${novoId().slice(0, 6)}.jpg`;
-    ficha.foto = nome;
-    ficha.fotoNova = { nome, base64 };
-    ficha.alterado = true;
-    desenharFoto();
+    const img = await carregarImagem(url);
+    await usarRecorte(img);
   } catch (err) {
     console.error(err);
     alert('Não foi possível abrir essa imagem.');
-  }
+  } finally { URL.revokeObjectURL(url); }
 }
 
-/** Foto reduzida (até 1000 px), em JPEG base64 abaixo de ~700 KB. */
-async function reduzirFoto(arquivo) {
-  const url = URL.createObjectURL(arquivo);
-  try {
-    const img = await new Promise((ok, falha) => { const i = new Image(); i.onload = () => ok(i); i.onerror = falha; i.src = url; });
-    for (const lado of [1000, 800, 600]) {
-      for (const q of [0.8, 0.65]) {
-        const esc2 = Math.min(1, lado / img.naturalWidth, lado / img.naturalHeight);
-        const c = document.createElement('canvas');
-        c.width = Math.max(1, Math.round(img.naturalWidth * esc2));
-        c.height = Math.max(1, Math.round(img.naturalHeight * esc2));
-        const g = c.getContext('2d');
-        g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
-        g.drawImage(img, 0, 0, c.width, c.height);
-        const b64 = c.toDataURL('image/jpeg', q).split(',')[1];
-        if (b64.length < 930000) return b64;
-      }
+/** Reabre a foto atual no ajuste. */
+async function ajustarFotoAtual() {
+  const url = ficha.fotoNova ? 'data:image/jpeg;base64,' + ficha.fotoNova.base64 : await dados.lerFoto(ficha.foto);
+  if (!url) { alert('A foto ainda não foi baixada (sem internet).'); return; }
+  await usarRecorte(await carregarImagem(url));
+}
+
+async function usarRecorte(img) {
+  const base64 = await abrirRecorte(img);
+  if (!base64) return; // cancelou
+  const nome = nomeFoto();
+  ficha.foto = nome;
+  ficha.fotoNova = { nome, base64 };
+  ficha.alterado = true;
+  desenharFoto();
+}
+
+// ------------------------------------------------------------------ ajuste da foto (recorte no formato do cartão, 5:4)
+const PROPORCAO = 5 / 4, SAIDA_L = 1000, SAIDA_A = 800;
+
+/** Mostra a tela de ajuste. Devolve a foto recortada (JPEG base64) ou null se cancelar. */
+function abrirRecorte(imgOriginal) {
+  // reduz uma vez (fotos de celular são enormes e deixariam o arrastar lento)
+  const lim = 2200;
+  const e0 = Math.min(1, lim / Math.max(imgOriginal.naturalWidth, imgOriginal.naturalHeight));
+  const fonte = document.createElement('canvas');
+  fonte.width = Math.max(1, Math.round(imgOriginal.naturalWidth * e0));
+  fonte.height = Math.max(1, Math.round(imgOriginal.naturalHeight * e0));
+  fonte.getContext('2d').drawImage(imgOriginal, 0, 0, fonte.width, fonte.height);
+
+  return new Promise((resolver) => {
+    const tela = document.createElement('div');
+    tela.className = 'recorte';
+    tela.innerHTML = `
+      <div class="recorte-topo">
+        <div class="ficha-titulo">Ajustar foto</div>
+        <div class="ficha-sub">Arraste para posicionar. Aproxime com dois dedos ou com a barra.</div>
+      </div>
+      <div class="recorte-meio">
+        <div class="recorte-area"><canvas></canvas><div class="grade-tercos"></div></div>
+        <div class="recorte-controles">
+          <button type="button" class="bt bt-secundario r-girar" aria-label="Girar">${ic('girar')}Girar</button>
+          <span class="r-menos">${ic('menos')}</span>
+          <input type="range" class="r-zoom" min="0" max="1000" value="0" aria-label="Aproximar">
+          <span class="r-mais">${ic('mais')}</span>
+        </div>
+        <button type="button" class="bt bt-discreto r-inteira">Mostrar a foto inteira</button>
+      </div>
+      <div class="ficha-base">
+        <button type="button" class="bt bt-secundario r-cancelar">${ic('xis')}Cancelar</button>
+        <button type="button" class="bt bt-primario r-usar">${ic('check')}Usar foto</button>
+      </div>`;
+    document.body.append(tela);
+
+    const area = tela.querySelector('.recorte-area');
+    const canvas = tela.querySelector('canvas');
+    const g = canvas.getContext('2d');
+    const zoomEl = tela.querySelector('.r-zoom');
+    let giro = 0;          // 0..3 (x 90°)
+    let zoom = 1;          // 1 = preenche a moldura
+    let dx = 0, dy = 0;    // deslocamento do centro, em fração da largura da moldura
+    const ZMAX = 5;
+
+    const dimGirada = () => (giro % 2 ? [fonte.height, fonte.width] : [fonte.width, fonte.height]);
+    const escalaCobrir = (W, H) => { const [w, h] = dimGirada(); return Math.max(W / w, H / h); };
+    const zMin = () => { const [w, h] = dimGirada(); return Math.min(PROPORCAO / (w / h), (w / h) / PROPORCAO, 1); };
+
+    function limitar() {
+      zoom = Math.min(ZMAX, Math.max(zMin(), zoom));
+      const W = 1, H = 1 / PROPORCAO;                 // moldura em unidades de largura
+      const s = escalaCobrir(W, H) * zoom;
+      const [w, h] = dimGirada();
+      const folgaX = Math.abs(w * s - W) / 2, folgaY = Math.abs(h * s - H) / 2;
+      dx = Math.min(folgaX, Math.max(-folgaX, dx));
+      dy = Math.min(folgaY, Math.max(-folgaY, dy));
     }
-    throw new Error('foto grande demais');
-  } finally { URL.revokeObjectURL(url); }
+
+    function desenhar(ctx, W, H) {
+      ctx.save();
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, W, H);
+      const s = escalaCobrir(W, H) * zoom;
+      ctx.translate(W / 2 + dx * W, H / 2 + dy * W);
+      ctx.rotate(giro * Math.PI / 2);
+      ctx.scale(s, s);
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(fonte, -fonte.width / 2, -fonte.height / 2);
+      ctx.restore();
+    }
+
+    function atualizar() {
+      limitar();
+      const r = area.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      const W = Math.round(r.width * dpr), H = Math.round(r.height * dpr);
+      if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
+      desenhar(g, W, H);
+      const zm = zMin();
+      zoomEl.value = String(Math.round(1000 * Math.log(zoom / zm) / Math.log(ZMAX / zm)));
+    }
+
+    // arrastar e pinçar
+    const toques = new Map();
+    let pinca = null;
+    area.addEventListener('pointerdown', (ev) => { area.setPointerCapture(ev.pointerId); toques.set(ev.pointerId, { x: ev.clientX, y: ev.clientY }); pinca = null; });
+    area.addEventListener('pointermove', (ev) => {
+      if (!toques.has(ev.pointerId)) return;
+      const antes = toques.get(ev.pointerId);
+      toques.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+      const larg = area.getBoundingClientRect().width;
+      if (toques.size === 1) {
+        dx += (ev.clientX - antes.x) / larg;
+        dy += (ev.clientY - antes.y) / larg;
+      } else if (toques.size === 2) {
+        const [a, b] = [...toques.values()];
+        const dist = Math.hypot(a.x - b.x, a.y - b.y);
+        if (pinca) zoom *= dist / pinca;
+        pinca = dist;
+      }
+      atualizar();
+    });
+    const soltar = (ev) => { toques.delete(ev.pointerId); pinca = null; };
+    area.addEventListener('pointerup', soltar);
+    area.addEventListener('pointercancel', soltar);
+    area.addEventListener('wheel', (ev) => { ev.preventDefault(); zoom *= ev.deltaY < 0 ? 1.1 : 1 / 1.1; atualizar(); }, { passive: false });
+
+    zoomEl.addEventListener('input', () => {
+      const zm = zMin();
+      zoom = zm * Math.pow(ZMAX / zm, Number(zoomEl.value) / 1000);
+      atualizar();
+    });
+    tela.querySelector('.r-girar').onclick = () => { giro = (giro + 1) % 4; zoom = 1; dx = dy = 0; atualizar(); };
+    tela.querySelector('.r-inteira').onclick = () => { zoom = zMin(); dx = dy = 0; atualizar(); };
+
+    const fechar = (resultado) => { window.removeEventListener('resize', atualizar); tela.remove(); resolver(resultado); };
+    tela.querySelector('.r-cancelar').onclick = () => fechar(null);
+    tela.querySelector('.r-usar').onclick = () => {
+      const c = document.createElement('canvas');
+      c.width = SAIDA_L; c.height = SAIDA_A;
+      desenhar(c.getContext('2d'), SAIDA_L, SAIDA_A);
+      let b64 = '';
+      for (const q of [0.85, 0.72, 0.6]) {
+        b64 = c.toDataURL('image/jpeg', q).split(',')[1];
+        if (b64.length < 930000) break;
+      }
+      fechar(b64);
+    };
+    window.addEventListener('resize', atualizar);
+    requestAnimationFrame(atualizar);
+  });
 }
 
 function fecharFicha(pelaNavegacao) {
